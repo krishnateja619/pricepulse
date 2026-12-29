@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     timeout_ms: int = Field(default=25000, ge=1000)
     respect_robots_txt: bool = True
     user_agent: str = (
-        "PricePulseBot/1.0 (+https://github.com/your-username/pricepulse; "
+        "PricePulseBot/1.0 (+https://github.com/krishnateja619/pricepulse; "
         "educational price tracker)"
     )
 
