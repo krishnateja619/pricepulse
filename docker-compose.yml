@@ -1,0 +1,18 @@
+services:
+  pricepulse:
+    build: .
+    container_name: pricepulse-app
+    ports:
+      - "8000:8000"
+    environment:
+      - PRICEPULSE_DB_PATH=/app/data/pricepulse.db
+      - PRICEPULSE_ENABLE_SCHEDULER=true
+      - PRICEPULSE_SCRAPE_INTERVAL_HOURS=6
+      - PRICEPULSE_HEADLESS=true
+      - PRICEPULSE_LOG_LEVEL=INFO
+    volumes:
+      - pricepulse_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  pricepulse_data:

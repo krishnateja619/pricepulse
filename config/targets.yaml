@@ -1,0 +1,30 @@
+# Declarative scraping targets for PricePulse.
+# Default targets use books.toscrape.com (an open, scraping-friendly sandbox storefront).
+targets:
+  - name: "books-science"
+    adapter: "books_toscrape"
+    enabled: true
+    url: "https://books.toscrape.com/catalogue/category/books/science_22/index.html"
+    category: "Science"
+    max_pages: 2
+
+  - name: "books-mystery"
+    adapter: "books_toscrape"
+    enabled: true
+    url: "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html"
+    category: "Mystery"
+    max_pages: 2
+
+  - name: "books-travel"
+    adapter: "books_toscrape"
+    enabled: true
+    url: "https://books.toscrape.com/catalogue/category/books/travel_2/index.html"
+    category: "Travel"
+    max_pages: 1
+
+  - name: "books-fiction"
+    adapter: "books_toscrape"
+    enabled: true
+    url: "https://books.toscrape.com/catalogue/category/books/fiction_10/index.html"
+    category: "Fiction"
+    max_pages: 1

@@ -1,0 +1,74 @@
+name: Scheduled Price Scrape
+
+on:
+  schedule:
+    # Runs every day at 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Optional override for max pages per target (0 = use config/targets.yaml)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package and Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          playwright install --with-deps chromium
+
+      - name: Restore previous SQLite cache (if available)
+        uses: actions/cache@v4
+        with:
+          path: data/pricepulse.db
+          key: pricepulse-db-${{ github.run_id }}
+          restore-keys: |
+            pricepulse-db-
+
+      - name: Run Playwright scrape job
+        env:
+          PRICEPULSE_DB_PATH: data/pricepulse.db
+          PRICEPULSE_TARGETS_PATH: config/targets.yaml
+          PRICEPULSE_HEADLESS: "true"
+          PRICEPULSE_ALERT_WEBHOOK_URL: ${{ secrets.PRICEPULSE_ALERT_WEBHOOK_URL }}
+        run: |
+          if [ "${{ inputs.max_pages }}" != "" ] && [ "${{ inputs.max_pages }}" != "0" ]; then
+            pricepulse scrape --max-pages "${{ inputs.max_pages }}"
+          else
+            pricepulse scrape
+          fi
+
+      - name: Export CSV snapshot report
+        run: pricepulse export --format csv --output data/latest_prices.csv
+
+      - name: Upload database and CSV snapshot artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pricepulse-snapshot-${{ github.run_number }}
+          path: |
+            data/pricepulse.db
+            data/latest_prices.csv
+          retention-days: 30

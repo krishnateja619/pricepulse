@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PricePulse — E-commerce Price &amp; Trend Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --green: #22c55e;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    button, .btn-link {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 { margin: 0; font-size: 1.02rem; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+    }
+
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    tbody tr.selected { background: rgba(56, 189, 248, 0.16); box-shadow: inset 3px 0 0 var(--accent); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-drop { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-rise { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+    .badge-flat { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .badge-stock { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .badge-oos { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+
+    .chart-box {
+      position: relative;
+      min-height: 255px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 10px 8px;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+    .chart-box.draggable { cursor: grab; touch-action: none; }
+    .chart-box.dragging { cursor: grabbing; }
+    .chart-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .chart-controls { display: flex; gap: 4px; }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 28px 14px;
+    }
+
+    .alert-item, .cat-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .alert-item:last-child, .cat-row:last-child { border-bottom: none; }
+
+    .bar-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 50;
+    }
+
+    .rule-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .rule-form input { width: 110px; }
+
+    .track-card {
+      margin-bottom: 20px;
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(30, 41, 59, 0.85));
+    }
+
+    .track-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .track-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .store-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 6px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+    }
+    .store-amazon { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .store-flipkart { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .store-myntra { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+
+    .row-actions { display: flex; gap: 5px; }
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+    .manual-fields {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .manual-fields.open { display: flex; }
+
+    .range-tabs { display: flex; gap: 4px; }
+    .range-tab {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .range-tab.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .advice-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .advice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .verdict-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .v-buy { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .v-good { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .v-wait { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .v-over { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.4); }
+    .v-track { background: rgba(148, 163, 184, 0.16); color: var(--muted); border: 1px solid var(--border); }
+
+    .advice-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(75px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .advice-stat {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .advice-stat span { display: block; font-size: 0.69rem; color: var(--muted); text-transform: uppercase; }
+    .advice-stat strong { font-size: 0.9rem; }
+    .advice-reasons { margin: 6px 0 10px; padding-left: 18px; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .import-box { display: none; margin-top: 8px; }
+    .import-box.open { display: block; }
+    .import-box textarea {
+      width: 100%;
+      min-height: 78px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">P</div>
+        <div>
+          <h1>PricePulse</h1>
+          <p class="subtitle">E-commerce Price &amp; Trend Tracker · Playwright · FastAPI · SQLite</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="seedBtn">Seed Demo Data</button>
+        <button id="scrapeBtn" class="primary">Run Live Scrape</button>
+        <a class="btn-link" href="/api/products/export?format=csv">Export CSV</a>
+        <a class="btn-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </div>
+    </header>
+
+    <section class="card track-card">
+      <div class="section-header">
+        <h2>Track a Product Link (Amazon, Flipkart, Myntra &amp; more)</h2>
+        <button type="button" id="toggleManualBtn" class="btn-mini">Manual price fallback</button>
+      </div>
+      <form class="track-form" id="trackForm">
+        <input id="trackUrl" type="url" placeholder="Paste Amazon, Flipkart, Myntra, or any product URL..." style="flex:2;min-width:260px;" required />
+        <input id="trackCategory" type="text" placeholder="Category (optional)" style="width:155px;" />
+        <input id="trackTarget" type="number" step="0.01" min="1" placeholder="Alert if ≤ price" style="width:140px;" />
+        <button type="submit" id="trackBtn" class="primary">Track Link</button>
+        <button type="button" id="refreshLinksBtn">Refresh Links</button>
+      </form>
+      <div class="manual-fields" id="manualFields">
+        <input id="manualTitle" type="text" placeholder="Product title (if site blocks bot)" style="flex:2;min-width:220px;" />
+        <input id="manualPrice" type="number" step="0.01" min="0.01" placeholder="Current price" style="width:135px;" />
+        <select id="manualCurrency">
+          <option value="INR">INR (₹)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+      </div>
+      <div class="track-note" id="trackStatus">
+        Supports store selectors + Schema.org JSON-LD + OpenGraph metadata. Note: Amazon, Flipkart, and Myntra may occasionally return a CAPTCHA/bot check — PricePulse reports it clearly instead of bypassing it, and you can use <strong>Manual price fallback</strong> to log the link.
+      </div>
+    </section>
+
+      <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span class="kpi-sub">All dashboard amounts shown in INR (₹)</span>
+      </div>
+    <section class="kpis" id="kpiGrid">
+      <div class="card"><div class="kpi-label">Tracked Products</div><div class="kpi-value" id="kpiProducts">–</div><div class="kpi-sub" id="kpiInStock">In stock: –</div></div>
+      <div class="card"><div class="kpi-label">Price Snapshots</div><div class="kpi-value" id="kpiSnapshots">–</div><div class="kpi-sub">Historical SQLite rows</div></div>
+      <div class="card"><div class="kpi-label">Active Price Drops</div><div class="kpi-value" id="kpiDrops" style="color: var(--green);">–</div><div class="kpi-sub">Vs. previous price</div></div>
+      <div class="card"><div class="kpi-label">Unread Alerts</div><div class="kpi-value" id="kpiAlerts" style="color: var(--amber);">–</div><div class="kpi-sub" id="kpiRules">Active rules: –</div></div>
+      <div class="card"><div class="kpi-label">Average Price</div><div class="kpi-value" id="kpiAvg">–</div><div class="kpi-sub" id="kpiLastRun">Last scrape: –</div></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="section-header">
+          <h2 id="chartTitle">1-Year Price History &amp; Buy Advisor</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="range-tabs">
+              <button type="button" class="range-tab" data-days="30">30D</button>
+              <button type="button" class="range-tab" data-days="90">90D</button>
+              <button type="button" class="range-tab active" data-days="365">1Y</button>
+            </div>
+            <span class="badge badge-stock" id="chartMeta">Select a product row</span>
+          </div>
+        </div>
+        <div class="chart-box" id="chartBox">
+          <div class="empty">Click any product in the table below to inspect its 1-year price curve and Buy/Wait recommendation.</div>
+        </div>
+        <div class="chart-toolbar">
+          <span id="chartHint">Drag graph left/right to move · Scroll to zoom · Hover to inspect</span>
+          <div class="chart-controls">
+            <button type="button" class="btn-mini" id="panLeftBtn" title="Move left">◀</button>
+            <button type="button" class="btn-mini" id="panRightBtn" title="Move right">▶</button>
+            <button type="button" class="btn-mini" id="zoomInBtn" title="Zoom in">+</button>
+            <button type="button" class="btn-mini" id="zoomOutBtn" title="Zoom out">−</button>
+            <button type="button" class="btn-mini" id="zoomResetBtn" title="Reset view">Reset</button>
+          </div>
+        </div>
+        <div class="advice-box" id="adviceBox">
+          <div class="empty" style="padding:10px;">Select a product to see its Buy Now vs. Wait score and 1-year stats.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>Recent Price Alerts</h2>
+          <button id="markReadBtn" style="padding:5px 10px;font-size:0.78rem;">Mark all read</button>
+        </div>
+        <div id="alertsList" style="max-height:175px;overflow-y:auto;">
+          <div class="empty">No alerts triggered yet.</div>
+        </div>
+        <form class="rule-form" id="ruleForm">
+          <select id="ruleType">
+            <option value="percent_drop">Global % Drop ≥</option>
+            <option value="target_price">Global Target ≤</option>
+          </select>
+          <input id="ruleThreshold" type="number" step="0.1" min="0.1" placeholder="10" required />
+          <button type="submit">+ Add Rule</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" style="overflow-x:auto;">
+        <div class="section-header">
+          <h2>Tracked Catalog</h2>
+          <span class="kpi-sub" id="catalogCount">0 products</span>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search products..." style="flex:1;min-width:160px;" />
+          <select id="categoryFilter"><option value="">All categories</option></select>
+          <select id="sortSelect">
+            <option value="updated_at:desc">Recently scraped</option>
+            <option value="drop:asc">Biggest price drop</option>
+            <option value="price:asc">Price: low to high</option>
+            <option value="price:desc">Price: high to low</option>
+            <option value="rating:desc">Top rated</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Change</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody">
+            <tr><td colspan="6" class="empty">No products yet. Paste a link above or click "Seed Demo Data".</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <section class="card">
+          <div class="section-header"><h2>Category Averages</h2></div>
+          <div id="categoryStats"><div class="empty">No category data yet.</div></div>
+        </section>
+
+        <section class="card">
+          <div class="section-header"><h2>Recent Scrape Runs</h2></div>
+          <div id="scrapeRuns"><div class="empty">No scrape runs recorded yet.</div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FX_TO_INR = { INR: 1, GBP: 108, USD: 84, EUR: 91 };
+    const toINR = (v, cur = "INR") => Number(v) * (FX_TO_INR[String(cur || "INR").toUpperCase()] || 1);
+    const fmtPrice = (v, cur = "INR") => {
+      const inrVal = toINR(v, cur);
+      return `₹${inrVal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toastEl.style.display = "none"; }, 3200);
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, { cache: "no-store", ...options });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+      return res.status === 204 ? null : res.json();
+    }
+
+    let selectedProductId = null;
+    let selectedWindowDays = 365;
+
+    function verdictClass(verdict) {
+      if (verdict === "BUY NOW") return "v-buy";
+      if (verdict === "GOOD DEAL" || verdict === "FAIR PRICE") return "v-good";
+      if (verdict === "WAIT") return "v-wait";
+      if (verdict === "OVERPRICED") return "v-over";
+      return "v-track";
+    }
+
+    function renderRecommendation(product) {
+      const box = document.getElementById("adviceBox");
+      const rec = product.recommendation;
+      if (!rec) {
+        box.innerHTML = `<div class="empty" style="padding:10px;">No analytics available yet.</div>`;
+        return;
+      }
+      const label = rec.window_days >= 300 ? "1Y" : `${rec.window_days}D`;
+      const trendArrow = rec.trend_30d === "dropping" ? "↓ Dropping" : (rec.trend_30d === "rising" ? "↑ Rising" : "→ Stable");
+      const reasonsHtml = (rec.reasons || []).map(r => `<li>${esc(r)}</li>`).join("");
+
+      box.innerHTML = `
+        <div class="advice-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="verdict-badge ${verdictClass(rec.verdict)}">${esc(rec.verdict)}</span>
+            <strong>Score: ${rec.score}/100</strong>
+            <span class="badge badge-flat">Confidence: ${esc(rec.confidence)}</span>
+          </div>
+          <span class="kpi-sub">${rec.snapshot_count} points · ${rec.days_tracked}d span</span>
+        </div>
+        <div style="font-size:0.86rem;">${esc(rec.summary)}</div>
+        <div class="advice-metrics">
+          <div class="advice-stat"><span>${label} Low</span><strong>${fmtPrice(rec.min_price, rec.currency)}</strong></div>
+          <div class="advice-stat"><span>${label} Avg</span><strong>${fmtPrice(rec.avg_price, rec.currency)}</strong></div>
+          <div class="advice-stat"><span>${label} High</span><strong>${fmtPrice(rec.max_price, rec.currency)}</strong></div>
+          <div class="advice-stat"><span>30D Trend</span><strong>${trendArrow}</strong></div>
+        </div>
+        <ul class="advice-reasons">${reasonsHtml}</ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-mini" id="simYearBtn" title="Generates clearly labeled simulated 365-day demo history so you can preview the chart & advisor">Preview 1Y Demo</button>
+          <button type="button" class="btn-mini" id="toggleImportBtn">Import CSV History</button>
+        </div>
+        <div class="import-box" id="importBox">
+          <textarea id="importCsvText" placeholder="date,price&#10;2026-01-15,54999&#10;2026-06-10,49999&#10;2026-10-20,45999"></textarea>
+          <button type="button" class="btn-mini primary" id="submitImportBtn">Save History Rows</button>
+        </div>`;
+
+      document.getElementById("simYearBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("simYearBtn");
+        btn.disabled = true;
+        try {
+          const res = await api(`/api/products/${product.id}/simulate-year?days=365`, { method: "POST" });
+          showToast(`Added ${res.imported_count} simulated 1Y demo points (${res.recommendation.verdict}).`);
+          await loadProductDetail(product.id);
+          await loadDashboard();
+        } catch (err) {
+          showToast("Simulation failed: " + extractError(err));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("toggleImportBtn").addEventListener("click", () => {
+        document.getElementById("importBox").classList.toggle("open");
+      });
+
+      document.getElementById("submitImportBtn").addEventListener("click", async () => {
+        const text = document.getElementById("importCsvText").value.trim();
+        if (!text) return;
+        try {
+          const res = await api(`/api/products/${product.id}/history/import`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ csv_text: text }),
+          });
+          showToast(`Imported ${res.imported_count} history points!`);
+          await loadProductDetail(product.id);
+          await loadDashboard();
+        } catch (err) {
+          showToast("Import failed: " + extractError(err));
+        }
+      });
+    }
+
+    const chartState = {
+      product: null,
+      pts: [],
+      viewStart: 0,
+      viewEnd: 0,
+      dragging: false,
+      dragX: 0,
+      dragStartIdx: 0,
+      dragEndIdx: 0,
+    };
+
+    const CHART_W = 720, CHART_H = 225, PAD_L = 82, PAD_R = 40, PAD_T = 22, PAD_B = 28;
+
+    function formatShortDate(iso, spanDays) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+      if (spanDays > 120) {
+        return d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+      }
+      return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    }
+
+    function clampChartView(start, end, total) {
+      if (total <= 1) return [0, Math.max(0, total - 1)];
+      const minWindow = Math.min(total, 5);
+      let span = Math.max(minWindow - 1, Math.min(total - 1, end - start));
+      let s = Math.max(0, Math.min(total - 1 - span, start));
+      return [s, s + span];
+    }
+
+    function drawInteractiveChart() {
+      const box = document.getElementById("chartBox");
+      const product = chartState.product;
+      const allPts = chartState.pts;
+      if (!product) return;
+
+      const rec = product.recommendation;
+      const winLabel = selectedWindowDays >= 300 ? "1Y" : `${selectedWindowDays}D`;
+      document.getElementById("chartTitle").textContent = product.title;
+      document.getElementById("chartMeta").textContent = rec
+        ? `${winLabel} Low ${fmtPrice(rec.min_price, product.currency)} · High ${fmtPrice(rec.max_price, product.currency)}`
+        : `Low ${fmtPrice(product.min_price, product.currency)} · High ${fmtPrice(product.max_price, product.currency)}`;
+
+      const uniqueDayCount = new Set(allPts.map(p => String(p.scraped_at).slice(0, 10))).size;
+      if (allPts.length < 2 || uniqueDayCount < 2) {
+        box.classList.remove("draggable", "dragging");
+        const singleInfo = allPts.length === 0
+          ? "No snapshots recorded in this range yet."
+          : (allPts.length === 1
+            ? `Only today's price (${fmtPrice(allPts[0].price, product.currency)}) is saved so far.`
+            : `All ${allPts.length} snapshots are from today (${fmtPrice(product.current_price, product.currency)}).`);
+        box.innerHTML = `
+          <div class="empty">
+            <div style="margin-bottom:10px;"><strong>${esc(product.title)}</strong> — ${singleInfo}</div>
+            <div style="font-size:0.78rem;margin-bottom:12px;color:var(--muted);">
+              Amazon/Flipkart/Myntra pages only show today's price. Real 1-year history builds as you track daily, or you can load a clearly labeled 1-year demo curve below (or import CSV history).
+            </div>
+            <button type="button" class="primary btn-mini" id="inlineSimYearBtn">Load 1Y Demo Curve (Simulated)</button>
+          </div>`;
+        const hintEl = document.getElementById("chartHint");
+        if (hintEl) hintEl.textContent = "Need multi-day data to pan/zoom · Click Load 1Y Demo Curve to preview";
+        const inlineBtn = document.getElementById("inlineSimYearBtn");
+        if (inlineBtn) {
+          inlineBtn.addEventListener("click", async () => {
+            inlineBtn.disabled = true;
+            try {
+              const res = await api(`/api/products/${product.id}/simulate-year?days=365`, { method: "POST" });
+              showToast(`Loaded ${res.imported_count} simulated 1-year demo points.`);
+              await loadProductDetail(product.id);
+              await loadDashboard();
+            } catch (err) {
+              showToast("Simulation failed: " + extractError(err));
+            } finally {
+              inlineBtn.disabled = false;
+            }
+          });
+        }
+        return;
+      }
+
+      box.classList.add("draggable");
+      const i0 = Math.max(0, Math.floor(chartState.viewStart));
+      const i1 = Math.min(allPts.length - 1, Math.ceil(chartState.viewEnd));
+      const vis = allPts.slice(i0, i1 + 1);
+
+      const prices = vis.map(p => p.price);
+      const rawMin = Math.min(...prices);
+      const rawMax = Math.max(...prices);
+      const pad = Math.max((rawMax - rawMin) * 0.1, rawMax * 0.02, 1);
+      const minP = Math.max(0, rawMin - pad);
+      const maxP = rawMax + pad;
+      const spanP = Math.max(maxP - minP, 1);
+
+      const plotW = CHART_W - PAD_L - PAD_R;
+      const plotH = CHART_H - PAD_T - PAD_B;
+      const xFor = idx => vis.length === 1 ? PAD_L + plotW / 2 : PAD_L + (idx / (vis.length - 1)) * plotW;
+      const yFor = p => PAD_T + plotH - ((p - minP) / spanP) * plotH;
+
+      const coords = vis.map((p, idx) => [xFor(idx), yFor(p.price)]);
+      const linePath = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${(PAD_T + plotH).toFixed(1)} L${coords[0][0].toFixed(1)},${(PAD_T + plotH).toFixed(1)} Z`;
+
+      // Horizontal gridlines & Y ticks (4 steps)
+      let gridSvg = "";
+      for (let g = 0; g <= 3; g++) {
+        const y = PAD_T + (plotH * g) / 3;
+        const val = maxP - (spanP * g) / 3;
+        gridSvg += `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${CHART_W - PAD_R}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-dasharray="3 3"/>`;
+        gridSvg += `<text x="${PAD_L - 7}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5" text-anchor="end">${fmtPrice(val, product.currency)}</text>`;
+      }
+
+      // X axis date ticks (~5 labels)
+      const firstMs = new Date(vis[0].scraped_at).getTime();
+      const lastMs = new Date(vis[vis.length - 1].scraped_at).getTime();
+      const spanDays = Math.max(1, (lastMs - firstMs) / 86400000);
+      const tickCount = Math.min(5, vis.length);
+      let xTicksSvg = "";
+      for (let t = 0; t < tickCount; t++) {
+        const vIdx = tickCount === 1 ? 0 : Math.round((t * (vis.length - 1)) / (tickCount - 1));
+        const tx = xFor(vIdx);
+        const anchor = t === 0 ? "start" : (t === tickCount - 1 ? "end" : "middle");
+        xTicksSvg += `<text x="${tx.toFixed(1)}" y="${CHART_H - 8}" fill="#94a3b8" font-size="10.5" text-anchor="${anchor}">${formatShortDate(vis[vIdx].scraped_at, spanDays)}</text>`;
+      }
+
+      // Average reference line (visible if inside Y range)
+      let avgLine = "";
+      if (rec && rec.avg_price >= minP && rec.avg_price <= maxP) {
+        const ay = yFor(rec.avg_price).toFixed(1);
+        avgLine = `<line x1="${PAD_L}" y1="${ay}" x2="${CHART_W - PAD_R}" y2="${ay}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.8"/>
+                   <text x="${CHART_W - PAD_R + 5}" y="${(Number(ay) + 3.5).toFixed(1)}" fill="#fbbf24" font-size="10">Avg</text>`;
+      }
+
+      // Highlight visible Low & High dots
+      let lowIdx = 0, highIdx = 0;
+      vis.forEach((p, idx) => {
+        if (p.price < vis[lowIdx].price) lowIdx = idx;
+        if (p.price > vis[highIdx].price) highIdx = idx;
+      });
+      const markerSvg = `
+        <circle cx="${coords[lowIdx][0].toFixed(1)}" cy="${coords[lowIdx][1].toFixed(1)}" r="4.2" fill="#22c55e" stroke="#0b1120" stroke-width="1.5"/>
+        <circle cx="${coords[highIdx][0].toFixed(1)}" cy="${coords[highIdx][1].toFixed(1)}" r="4.2" fill="#f43f5e" stroke="#0b1120" stroke-width="1.5"/>`;
+
+      box.innerHTML = `
+        <svg id="interactiveSvg" viewBox="0 0 ${CHART_W} ${CHART_H}" style="width:100%;height:auto;display:block;">
+          <defs>
+            <linearGradient id="priceGrad" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          ${avgLine}
+          <path d="${areaPath}" fill="url(#priceGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>
+          ${markerSvg}
+          <line id="crosshairLine" x1="0" y1="${PAD_T}" x2="0" y2="${PAD_T + plotH}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+          <circle id="crosshairDot" cx="0" cy="0" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5" visibility="hidden"/>
+          ${xTicksSvg}
+        </svg>
+        <div class="chart-tooltip" id="chartTooltip"></div>`;
+
+      const hint = document.getElementById("chartHint");
+      const zoomPct = Math.round(((allPts.length - 1) / Math.max(1, i1 - i0)) * 100);
+      hint.textContent = `Showing ${vis.length}/${allPts.length} points (${zoomPct}% zoom) · Drag to move · Scroll to zoom`;
+
+      // Wire interactive crosshair hover
+      const svg = document.getElementById("interactiveSvg");
+      const crossLine = document.getElementById("crosshairLine");
+      const crossDot = document.getElementById("crosshairDot");
+      const tip = document.getElementById("chartTooltip");
+
+      const updateHover = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * CHART_W;
+        const frac = Math.max(0, Math.min(1, (svgX - PAD_L) / plotW));
+        const vIdx = Math.round(frac * (vis.length - 1));
+        const pt = vis[vIdx];
+        const [cx, cy] = coords[vIdx];
+        crossLine.setAttribute("x1", cx.toFixed(1));
+        crossLine.setAttribute("x2", cx.toFixed(1));
+        crossLine.setAttribute("visibility", "visible");
+        crossDot.setAttribute("cx", cx.toFixed(1));
+        crossDot.setAttribute("cy", cy.toFixed(1));
+        crossDot.setAttribute("visibility", "visible");
+
+        const vsAvg = rec && rec.avg_price > 0
+          ? (((pt.price - rec.avg_price) / rec.avg_price) * 100)
+          : null;
+        const avgTxt = vsAvg !== null
+          ? `<div style="color:${vsAvg <= 0 ? "#4ade80" : "#fb7185"};">${vsAvg > 0 ? "+" : ""}${vsAvg.toFixed(1)}% vs avg</div>`
+          : "";
+        tip.innerHTML = `<div style="color:#94a3b8;">${esc(pt.scraped_at.slice(0, 10))}</div><strong>${fmtPrice(pt.price, product.currency)}</strong>${avgTxt}`;
+        tip.style.display = "block";
+        const boxRect = box.getBoundingClientRect();
+        const pxX = clientX - boxRect.left;
+        const tipW = tip.offsetWidth || 120;
+        tip.style.left = `${Math.max(8, Math.min(boxRect.width - tipW - 8, pxX + 12))}px`;
+        tip.style.top = "10px";
+      };
+
+      svg.addEventListener("mousemove", (e) => {
+        if (!chartState.dragging) updateHover(e.clientX);
+      });
+      svg.addEventListener("mouseleave", () => {
+        crossLine.setAttribute("visibility", "hidden");
+        crossDot.setAttribute("visibility", "hidden");
+        tip.style.display = "none";
+      });
+    }
+
+    function renderSparkChart(product) {
+      chartState.product = product;
+      chartState.pts = product.history || [];
+      chartState.viewStart = 0;
+      chartState.viewEnd = Math.max(0, chartState.pts.length - 1);
+      drawInteractiveChart();
+      renderRecommendation(product);
+    }
+
+    // Pan (drag) & Zoom (wheel) handlers attached once on chartBox
+    const chartBoxEl = document.getElementById("chartBox");
+    const beginDrag = (clientX) => {
+      if (chartState.pts.length < 2) return;
+      chartState.dragging = true;
+      chartState.dragX = clientX;
+      chartState.dragStartIdx = chartState.viewStart;
+      chartState.dragEndIdx = chartState.viewEnd;
+      chartBoxEl.classList.add("dragging");
+    };
+    const moveDrag = (clientX) => {
+      if (!chartState.dragging) return;
+      const rect = chartBoxEl.getBoundingClientRect();
+      const span = chartState.dragEndIdx - chartState.dragStartIdx;
+      const dx = clientX - chartState.dragX;
+      const shift = -(dx / Math.max(100, rect.width - 90)) * span;
+      const [ns, ne] = clampChartView(chartState.dragStartIdx + shift, chartState.dragEndIdx + shift, chartState.pts.length);
+      chartState.viewStart = ns;
+      chartState.viewEnd = ne;
+      drawInteractiveChart();
+    };
+    const endDrag = () => {
+      if (!chartState.dragging) return;
+      chartState.dragging = false;
+      chartBoxEl.classList.remove("dragging");
+    };
+
+    chartBoxEl.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      beginDrag(e.clientX);
+    });
+    window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
+    window.addEventListener("mouseup", endDrag);
+
+    chartBoxEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1 && !e.target.closest("button")) beginDrag(e.touches[0].clientX);
+    }, { passive: true });
+    chartBoxEl.addEventListener("touchmove", (e) => {
+      if (chartState.dragging && e.touches.length === 1) {
+        e.preventDefault();
+        moveDrag(e.touches[0].clientX);
+      }
+    }, { passive: false });
+    window.addEventListener("touchend", endDrag);
+
+    chartBoxEl.addEventListener("wheel", (e) => {
+      if (chartState.pts.length < 3) return;
+      e.preventDefault();
+      const rect = chartBoxEl.getBoundingClientRect();
+      const anchor = Math.max(0, Math.min(1, (e.clientX - rect.left - 50) / Math.max(100, rect.width - 90)));
+      const factor = e.deltaY < 0 ? 0.78 : 1.28;
+      const oldSpan = chartState.viewEnd - chartState.viewStart;
+      const newSpan = oldSpan * factor;
+      const center = chartState.viewStart + oldSpan * anchor;
+      const [ns, ne] = clampChartView(center - newSpan * anchor, center + newSpan * (1 - anchor), chartState.pts.length);
+      chartState.viewStart = ns;
+      chartState.viewEnd = ne;
+      drawInteractiveChart();
+    }, { passive: false });
+
+    function zoomChart(factor) {
+      if (chartState.pts.length < 3) return;
+      const oldSpan = chartState.viewEnd - chartState.viewStart;
+      const newSpan = oldSpan * factor;
+      const center = (chartState.viewStart + chartState.viewEnd) / 2;
+      const [ns, ne] = clampChartView(center - newSpan / 2, center + newSpan / 2, chartState.pts.length);
+      chartState.viewStart = ns;
+      chartState.viewEnd = ne;
+      drawInteractiveChart();
+    }
+    function panChart(direction) {
+      if (chartState.pts.length < 3) return;
+      const span = chartState.viewEnd - chartState.viewStart;
+      const shift = Math.max(1, span * 0.3) * direction;
+      const [ns, ne] = clampChartView(chartState.viewStart + shift, chartState.viewEnd + shift, chartState.pts.length);
+      chartState.viewStart = ns;
+      chartState.viewEnd = ne;
+      drawInteractiveChart();
+    }
+    document.getElementById("zoomInBtn").addEventListener("click", () => zoomChart(0.65));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => zoomChart(1.45));
+    document.getElementById("panLeftBtn").addEventListener("click", () => panChart(-1));
+    document.getElementById("panRightBtn").addEventListener("click", () => panChart(1));
+    document.getElementById("zoomResetBtn").addEventListener("click", () => {
+      chartState.viewStart = 0;
+      chartState.viewEnd = Math.max(0, chartState.pts.length - 1);
+      drawInteractiveChart();
+    });
+
+    let chartRequestId = 0;
+
+    function highlightSelectedRow() {
+      document.querySelectorAll("#productsBody tr[data-id]").forEach(row => {
+        row.classList.toggle("selected", Number(row.dataset.id) === Number(selectedProductId));
+      });
+    }
+
+    async function loadProductDetail(id, scrollToChart = false) {
+      const reqId = ++chartRequestId;
+      selectedProductId = Number(id);
+      highlightSelectedRow();
+      const chartTitle = document.getElementById("chartTitle");
+      if (chartTitle) chartTitle.textContent = "Loading price chart…";
+      try {
+        const detail = await api(`/api/products/${selectedProductId}?days=${selectedWindowDays}`);
+        if (reqId !== chartRequestId) return; // Ignore stale out-of-order responses.
+        renderSparkChart(detail);
+        highlightSelectedRow();
+        if (scrollToChart) {
+          const chartCard = document.getElementById("chartBox")?.closest("section");
+          if (chartCard) chartCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } catch (err) {
+        if (reqId !== chartRequestId) return;
+        const msg = extractError(err);
+        if (chartTitle) chartTitle.textContent = "Could not load chart";
+        showToast("Chart error: " + msg);
+      }
+    }
+
+    document.querySelectorAll(".range-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".range-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        selectedWindowDays = Number(tab.dataset.days);
+        if (selectedProductId) loadProductDetail(selectedProductId);
+      });
+    });
+
+    async function loadDashboard(skipAutoChart = false) {
+      const search = document.getElementById("searchInput").value.trim();
+      const category = document.getElementById("categoryFilter").value;
+      const [sortBy, sortDir] = document.getElementById("sortSelect").value.split(":");
+
+      const params = new URLSearchParams({ sort_by: sortBy, sort_dir: sortDir, limit: "200" });
+      if (search) params.set("search", search);
+      if (category) params.set("category", category);
+
+      const [summary, catalog, cats, alerts, catStats, runs] = await Promise.all([
+        api("/api/analytics/summary"),
+        api(`/api/products?${params.toString()}`),
+        api("/api/products/categories"),
+        api("/api/alerts/events?limit=15"),
+        api("/api/analytics/categories"),
+        api("/api/scrape/runs?limit=6"),
+      ]);
+
+      document.getElementById("kpiProducts").textContent = summary.total_products;
+      document.getElementById("kpiInStock").textContent = `In stock: ${summary.in_stock_products}`;
+      document.getElementById("kpiSnapshots").textContent = summary.total_snapshots;
+      document.getElementById("kpiDrops").textContent = summary.price_drops_count;
+      document.getElementById("kpiAlerts").textContent = summary.unread_alerts;
+      document.getElementById("kpiRules").textContent = `Active rules: ${summary.active_rules}`;
+      document.getElementById("kpiAvg").textContent = summary.total_products ? fmtPrice(summary.avg_price, "INR") : "–";
+      document.getElementById("kpiLastRun").textContent = summary.last_scrape_at
+        ? `Last: ${summary.last_scrape_status} (${summary.last_scrape_at.slice(0, 10)})`
+        : "Last scrape: never";
+
+      // Update category dropdown while keeping selection
+      const catSel = document.getElementById("categoryFilter");
+      const currentCat = catSel.value;
+      catSel.innerHTML = `<option value="">All categories</option>` +
+        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      catSel.value = currentCat;
+
+      // Render products table
+      document.getElementById("catalogCount").textContent = `${catalog.total} products`;
+      const tbody = document.getElementById("productsBody");
+      if (!catalog.items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No matching products. Paste a link above or click "Seed Demo Data".</td></tr>`;
+      } else {
+        tbody.innerHTML = catalog.items.map(p => {
+          let badge = `<span class="badge badge-flat">—</span>`;
+          if (p.change_percent !== null) {
+            if (p.change_percent < 0) badge = `<span class="badge badge-drop">${p.change_percent.toFixed(1)}%</span>`;
+            else if (p.change_percent > 0) badge = `<span class="badge badge-rise">+${p.change_percent.toFixed(1)}%</span>`;
+          }
+          const stock = p.in_stock
+            ? `<span class="badge badge-stock">In stock</span>`
+            : `<span class="badge badge-oos">Out</span>`;
+          const storeClass = ["amazon", "flipkart", "myntra"].includes(p.source) ? `store-${p.source}` : "";
+          const storeTag = p.source && p.source !== "demo_seed"
+            ? `<span class="store-tag ${storeClass}">${esc(p.source)}</span>`
+            : "";
+          return `
+            <tr data-id="${p.id}" class="${Number(p.id) === Number(selectedProductId) ? "selected" : ""}">
+              <td>${storeTag}<strong>${esc(p.title)}</strong></td>
+              <td>${esc(p.category)}</td>
+              <td>${fmtPrice(p.current_price, p.currency)}</td>
+              <td>${badge}</td>
+              <td>${stock}</td>
+              <td class="row-actions" data-stop="1">
+                <a class="btn-link btn-mini" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>
+                <button type="button" class="btn-mini refresh-one" data-id="${p.id}" title="Refresh live price">↻</button>
+                <button type="button" class="btn-mini delete-one" data-id="${p.id}" title="Remove">✕</button>
+              </td>
+            </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll("tr[data-id]").forEach(row => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop]")) return;
+            loadProductDetail(row.dataset.id, true);
+          });
+        });
+
+        tbody.querySelectorAll(".refresh-one").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              const res = await api(`/api/products/${btn.dataset.id}/refresh`, { method: "POST" });
+              showToast(res.message);
+              await loadProductDetail(btn.dataset.id, false);
+              await loadDashboard(true);
+            } catch (err) {
+              showToast("Refresh failed: " + extractError(err));
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+
+        tbody.querySelectorAll(".delete-one").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const delId = Number(btn.dataset.id);
+            await api(`/api/products/${delId}`, { method: "DELETE" });
+            showToast("Removed tracked product.");
+            if (selectedProductId === delId) selectedProductId = null;
+            await loadDashboard();
+          });
+        });
+
+        // Auto-load chart: prefer search match when searching, or tracked link / first item on initial load.
+        if (!skipAutoChart && catalog.items.length > 0) {
+          const hasSelected = catalog.items.some(p => Number(p.id) === Number(selectedProductId));
+          if (search || !selectedProductId || !hasSelected) {
+            const preferred = !search
+              ? (catalog.items.find(p => ["amazon", "flipkart", "myntra", "generic"].includes(p.source)) || catalog.items[0])
+              : catalog.items[0];
+            await loadProductDetail(preferred.id, false);
+          } else {
+            highlightSelectedRow();
+          }
+        }
+      }
+
+      // Render alerts
+      const alertsEl = document.getElementById("alertsList");
+      alertsEl.innerHTML = alerts.length
+        ? alerts.map(a => `
+            <div class="alert-item">
+              <strong style="color:${a.is_read ? "var(--muted)" : "var(--green)"};">${esc(a.product_title)}</strong>
+              <div style="color:var(--muted);margin-top:2px;">${esc(a.message)}</div>
+            </div>`).join("")
+        : `<div class="empty">No alerts triggered yet.</div>`;
+
+      // Render category averages
+      const catEl = document.getElementById("categoryStats");
+      if (!catStats.length) {
+        catEl.innerHTML = `<div class="empty">No category data yet.</div>`;
+      } else {
+        const maxAvg = Math.max(...catStats.map(c => c.avg_price), 1);
+        catEl.innerHTML = catStats.map(c => `
+          <div class="cat-row">
+            <div style="display:flex;justify-content:space-between;">
+              <span><strong>${esc(c.category)}</strong> (${c.product_count})</span>
+              <span>${fmtPrice(c.avg_price, "INR")}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(c.avg_price / maxAvg * 100).toFixed(1)}%"></div></div>
+          </div>`).join("");
+      }
+
+      // Render scrape runs
+      const runsEl = document.getElementById("scrapeRuns");
+      runsEl.innerHTML = runs.length
+        ? runs.map(r => `
+            <div class="cat-row">
+              <div style="display:flex;justify-content:space-between;">
+                <span><strong>${esc(r.source)}</strong> · ${r.snapshots_saved} snapshots</span>
+                <span class="badge ${r.status === "completed" ? "badge-drop" : "badge-oos"}">${esc(r.status)}</span>
+              </div>
+              <div class="kpi-sub">${esc(r.started_at.replace("T", " ").slice(0, 19))} UTC · ${r.alerts_triggered} alerts</div>
+            </div>`).join("")
+        : `<div class="empty">No scrape runs recorded yet.</div>`;
+    }
+
+    function extractError(err) {
+      try {
+        const parsed = JSON.parse(err.message);
+        return parsed.detail || err.message;
+      } catch {
+        return err.message;
+      }
+    }
+
+    document.getElementById("toggleManualBtn").addEventListener("click", () => {
+      document.getElementById("manualFields").classList.toggle("open");
+    });
+
+    document.getElementById("trackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("trackBtn");
+      const statusEl = document.getElementById("trackStatus");
+      const url = document.getElementById("trackUrl").value.trim();
+      const category = document.getElementById("trackCategory").value.trim() || null;
+      const targetVal = document.getElementById("trackTarget").value.trim();
+      const manualTitle = document.getElementById("manualTitle").value.trim() || null;
+      const manualPriceVal = document.getElementById("manualPrice").value.trim();
+      const manualCurrency = document.getElementById("manualCurrency").value;
+
+      const payload = { url, category };
+      if (targetVal) payload.target_price = parseFloat(targetVal);
+      if (manualPriceVal) {
+        payload.manual_price = parseFloat(manualPriceVal);
+        payload.manual_title = manualTitle;
+        payload.manual_currency = manualCurrency;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Fetching…";
+      statusEl.innerHTML = `<span style="color:#38bdf8;">Fetching product details (usually 2–15 seconds)…</span>`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+      try {
+        const res = await api("/api/products/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+        statusEl.innerHTML = `<span style="color:#4ade80;">✓ ${esc(res.message)}</span>`;
+        showToast(res.message);
+        document.getElementById("trackUrl").value = "";
+        document.getElementById("manualTitle").value = "";
+        document.getElementById("manualPrice").value = "";
+        if (res.product && res.product.id) {
+          selectedProductId = Number(res.product.id);
+          await loadProductDetail(res.product.id, true);
+        }
+        await loadDashboard(true);
+      } catch (err) {
+        const msg = err.name === "AbortError"
+          ? "Request timed out after 30s. The site may be blocking automated requests — use Manual price fallback below."
+          : extractError(err);
+        statusEl.innerHTML = `<span style="color:#fbbf24;">⚠ ${esc(msg)}</span>`;
+        document.getElementById("manualFields").classList.add("open");
+        showToast(msg);
+      } finally {
+        clearTimeout(timeoutId);
+        btn.disabled = false;
+        btn.textContent = "Track Link";
+      }
+    });
+
+    document.getElementById("refreshLinksBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("refreshLinksBtn");
+      btn.disabled = true;
+      btn.textContent = "Refreshing…";
+      try {
+        const res = await api("/api/scrape/refresh-links", { method: "POST" });
+        showToast(`Checked ${res.checked}: ${res.updated} updated, ${res.blocked} blocked, ${res.failed} failed.`);
+        await loadDashboard();
+      } catch (err) {
+        showToast("Refresh failed: " + extractError(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Refresh Links";
+      }
+    });
+
+    document.getElementById("seedBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("seedBtn");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/scrape/seed?days=365", { method: "POST" });
+        showToast(`Seeded ${res.products} products & ${res.snapshots} snapshots!`);
+        await loadDashboard(false);
+      } catch (e) {
+        showToast("Seed failed: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("scrapeBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("scrapeBtn");
+      btn.disabled = true;
+      try {
+        await api("/api/scrape/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ max_pages: 1 }),
+        });
+        showToast("Live Playwright scrape queued! Refreshing shortly…");
+        setTimeout(loadDashboard, 4000);
+      } catch (e) {
+        showToast("Scrape trigger failed: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("markReadBtn").addEventListener("click", async () => {
+      await api("/api/alerts/events/read-all", { method: "POST" });
+      showToast("All alerts marked as read.");
+      await loadDashboard();
+    });
+
+    document.getElementById("ruleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rule_type = document.getElementById("ruleType").value;
+      const threshold_value = parseFloat(document.getElementById("ruleThreshold").value);
+      try {
+        await api("/api/alerts/rules", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rule_type, threshold_value }),
+        });
+        document.getElementById("ruleThreshold").value = "";
+        showToast("Alert rule created!");
+        await loadDashboard();
+      } catch (err) {
+        showToast("Invalid rule: " + err.message);
+      }
+    });
+
+    ["searchInput", "categoryFilter", "sortSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => loadDashboard());
+      document.getElementById(id).addEventListener("change", () => loadDashboard());
+    });
+
+    loadDashboard().catch(e => showToast("Load error: " + e.message));
+  </script>
+</body>
+</html>
